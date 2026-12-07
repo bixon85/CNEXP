@@ -290,7 +290,79 @@ function main() {
   fs.writeFileSync(DATA_OUT_PATH, output, 'utf8');
   console.log(`Generated ${DATA_OUT_PATH} with ${experiments.length} experiments.`);
 
+  generateSingleFileOffline(payload);
   generateServiceWorker(payload.generatedAt);
+}
+
+function generateSingleFileOffline(payload) {
+  const indexPath = path.join(SITE_DIR, 'index.html');
+  if (!fs.existsSync(indexPath)) return;
+
+  let html = fs.readFileSync(indexPath, 'utf8');
+
+  // Inline styles.css with embedded base64 woff2 fonts
+  let stylesCss = fs.readFileSync(path.join(SITE_DIR, 'assets', 'css', 'styles.css'), 'utf8');
+  stylesCss = stylesCss.replace(/url\(['"]?\.\.\/fonts\/([^'")]+)['"]?\)/g, (m, fontFile) => {
+    const fontPath = path.join(SITE_DIR, 'assets', 'fonts', fontFile);
+    if (!fs.existsSync(fontPath)) return m;
+    const b64 = fs.readFileSync(fontPath).toString('base64');
+    return `url('data:font/woff2;base64,${b64}')`;
+  });
+
+  const hljsDarkCss = fs.readFileSync(path.join(SITE_DIR, 'assets', 'css', 'hljs-dark.min.css'), 'utf8');
+  const hljsLightCss = fs.readFileSync(path.join(SITE_DIR, 'assets', 'css', 'hljs-light.min.css'), 'utf8');
+  const hljsJs = fs.readFileSync(path.join(SITE_DIR, 'assets', 'js', 'highlight.min.js'), 'utf8');
+  const appJs = fs.readFileSync(path.join(SITE_DIR, 'assets', 'js', 'app.js'), 'utf8');
+
+  // Embed any screenshot images as data URIs for standalone single-file portability
+  const offlinePayload = JSON.parse(JSON.stringify(payload));
+  for (const exp of offlinePayload.experiments) {
+    if (!exp.screenshots) continue;
+    for (const s of exp.screenshots) {
+      const imgPath = path.join(SITE_DIR, s.src);
+      if (fs.existsSync(imgPath)) {
+        const ext = path.extname(imgPath).toLowerCase().slice(1);
+        const mime = ext === 'svg' ? 'image/svg+xml' : `image/${ext === 'jpg' ? 'jpeg' : ext}`;
+        s.src = `data:${mime};base64,${fs.readFileSync(imgPath).toString('base64')}`;
+      }
+    }
+  }
+  const safeDataJs = `window.LAB_DATA = ${JSON.stringify(offlinePayload).replace(/<\/script/gi, '<\\/script')};`;
+
+  // Remove the Save Offline HTML button inside the offline file itself
+  html = html.replace(/<a id="download-offline-btn"[\s\S]*?<\/a>\s*/i, '');
+
+  // Replace stylesheet links with inline <style> tags (use replacer fn to avoid $ patterns)
+  html = html.replace(
+    /<link rel="stylesheet" href="assets\/css\/styles\.css" \/>/,
+    () => `<style>\n${stylesCss}\n</style>`
+  );
+  html = html.replace(
+    /<link id="hljs-dark" rel="stylesheet" href="assets\/css\/hljs-dark\.min\.css" \/>/,
+    () => `<style id="hljs-dark">\n${hljsDarkCss}\n</style>`
+  );
+  html = html.replace(
+    /<link id="hljs-light" rel="stylesheet" href="assets\/css\/hljs-light\.min\.css" disabled \/>/,
+    () => `<style id="hljs-light" disabled>\n${hljsLightCss}\n</style>`
+  );
+
+  // Replace external scripts with inline <script> blocks (use replacer fn to avoid $ patterns)
+  html = html.replace(
+    /<script src="assets\/js\/highlight\.min\.js"><\/script>/,
+    () => `<script>\n${hljsJs}\n<\/script>`
+  );
+  html = html.replace(
+    /<script src="data\.js"><\/script>/,
+    () => `<script>\n${safeDataJs}\n<\/script>`
+  );
+  html = html.replace(
+    /<script src="assets\/js\/app\.js"><\/script>/,
+    () => `<script>\n${appJs}\n<\/script>`
+  );
+
+  const outPath = path.join(SITE_DIR, 'offline.html');
+  fs.writeFileSync(outPath, html, 'utf8');
+  console.log(`Generated standalone ${outPath} (${(Buffer.byteLength(html, 'utf8') / 1024).toFixed(1)} KB).`);
 }
 
 function generateServiceWorker(versionTag) {
