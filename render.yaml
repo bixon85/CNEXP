@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: lab-experiments
+    runtime: static
+    buildCommand: node build.js
+    staticPublishPath: ./site

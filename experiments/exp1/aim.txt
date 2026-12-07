@@ -1,0 +1,2 @@
+Line Coding Schemes (Unipolar, Polar, Bipolar, Manchester)
+Write a C++ program to implement Unipolar NRZ, Polar NRZ, NRZ Inverted, Bipolar Encoding, Manchester Encoding, and Differential Manchester Encoding.

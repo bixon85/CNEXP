@@ -1,0 +1,2 @@
+DNS Lookup (Hostname <-> IP Address)
+Write a C++ program for DNS lookup: given an IP address return its hostname/URL, and given a hostname/URL return its IP address.

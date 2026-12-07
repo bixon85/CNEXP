@@ -1,0 +1,2 @@
+IPv4 Subnetting & Addressing Scheme Tester
+Write a C++ program to implement Subnetting, calculate network/broadcast/host ranges, and test IP addressing schemes.

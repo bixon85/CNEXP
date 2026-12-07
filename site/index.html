@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CN Lab Experiments</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('lab_theme');
+        var theme = saved === 'light' || saved === 'dark' ? saved : 'dark';
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="assets/css/styles.css" />
+  <link id="hljs-dark" rel="stylesheet" href="assets/css/hljs-dark.min.css" />
+  <link id="hljs-light" rel="stylesheet" href="assets/css/hljs-light.min.css" disabled />
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <aside id="sidebar" class="sidebar" aria-label="Experiments Navigation">
+      <div class="sidebar-header">
+        <a href="#/" class="brand" id="brand-home">
+          <span class="brand-icon" aria-hidden="true">&lt;/&gt;</span>
+          <span class="brand-text">
+            <strong>Lab Experiments</strong>
+            <small>Source Archive</small>
+          </span>
+        </a>
+        <button id="sidebar-close" class="icon-btn mobile-only" type="button" aria-label="Close menu">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="sidebar-search">
+        <label for="exp-search" class="sr-only">Search experiments</label>
+        <div class="search-input-wrap">
+          <svg class="search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input
+            id="exp-search"
+            type="search"
+            placeholder="Search by number or title..."
+            autocomplete="off"
+          />
+          <button id="search-clear" class="search-clear hidden" type="button" aria-label="Clear search">&times;</button>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" id="sidebar-nav"></nav>
+
+      <div class="sidebar-footer">
+        <span id="sidebar-count">0 experiments</span>
+        <span class="offline-pill" title="Works 100% offline">Offline Ready</span>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="menu-toggle" class="icon-btn mobile-only" type="button" aria-label="Open menu" aria-expanded="false">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div id="topbar-breadcrumb" class="breadcrumb">
+            <a href="#/">All Experiments</a>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <button id="theme-toggle" class="theme-btn" type="button" aria-label="Toggle dark or light theme">
+            <span class="theme-icon-sun" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+            </span>
+            <span class="theme-icon-moon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            </span>
+            <span id="theme-label">Light Mode</span>
+          </button>
+        </div>
+      </header>
+
+      <main id="app-content" class="content-wrap"></main>
+    </div>
+  </div>
+
+  <!-- Sandboxed runner modal for HTML/CSS/JS experiments -->
+  <div id="runner-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="runner-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <strong id="runner-title">Live Preview</strong>
+        <button id="runner-close" class="icon-btn" type="button" aria-label="Close preview">&times;</button>
+      </div>
+      <div class="modal-body">
+        <iframe id="runner-iframe" sandbox="allow-scripts" title="Experiment Live Output"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/js/highlight.min.js"></script>
+  <script src="data.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
