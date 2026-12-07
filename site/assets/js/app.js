@@ -491,4 +491,16 @@
   });
 
   handleRoute(true);
+
+  /* Register offline Service Worker only on HTTP(S)/localhost, never on file:// */
+  if (
+    'serviceWorker' in navigator &&
+    (window.location.protocol === 'https:' ||
+      window.location.hostname === 'localhost' ||
+      window.location.hostname === '127.0.0.1')
+  ) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('./sw.js').catch(function () {});
+    });
+  }
 })();
